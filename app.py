@@ -1,4 +1,4 @@
-from flask import Flask, redirect
+from flask import Flask, redirect, url_for
 
 app = Flask(__name__)
 
@@ -46,3 +46,7 @@ def dashboard(name=None):
         return f"""<h1 style="font-size: 64px; font-family: Arial, sans-serif;">BIENVEIDO AL DASHBORD {name}</h1>"""
     return redirect("/login/")
     #return redirect("https://google.com")
+@app.route("/ejemplo")
+def example():
+    print(url_for("dashboard", name="Edward"))
+    return "ejemplo"
