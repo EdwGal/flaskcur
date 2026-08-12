@@ -1,4 +1,4 @@
-from flask import Flask, redirect, url_for
+from flask import Flask, redirect, url_for, request
 
 app = Flask(__name__)
 
@@ -35,7 +35,8 @@ def saludon(nombre=None, sueldo=None):
 def login(name=None):
     print(name)
     if name is not None:
-        return redirect(f"/dashboard/{name}")
+        #return redirect(f"/dashboard/{name}")
+        return redirect(url_for("dashboard", name=name))
     else:
         return f"""<h1 style="font-size: 64px; font-family: Arial, sans-serif;">Por favor ngresa tu nombre </h1>"""
 
@@ -44,9 +45,33 @@ def login(name=None):
 def dashboard(name=None):
     if name is not None:
         return f"""<h1 style="font-size: 64px; font-family: Arial, sans-serif;">BIENVEIDO AL DASHBORD {name}</h1>"""
-    return redirect("/login/")
+    return redirect(url_for("login"))
     #return redirect("https://google.com")
-@app.route("/ejemplo")
-def example():
-    print(url_for("dashboard", name="Edward"))
-    return "ejemplo"
+#vamos atrabajar con formulario de login
+
+@app.route('/logearse/', methods=['GET', 'POST'])
+def logearse():
+    #print(request.method)
+    if request.method == 'POST':
+        # Aquí puedes agregar la lógica para verificar el usuario y la contraseña
+        username = request.form['username']
+        password = request.form['password']
+        #print(f"Usuario: {username}, Contraseña: {password}")
+        if username and password:  # Verifica que ambos campos no estén vacíos
+            return redirect(url_for("profile", name=username))
+    return """
+    <form method="POST" style="background-color: #f2f2f2; padding: 20px; border-radius: 5px; width: 300px; margin: auto;">
+        <h3>ingresa tus datos para iniciar sesión</h3>
+        <label for="name">Usuario:</label>
+        <input type="text" id="name" name="username"> <br><br>
+        <label for="password">Contraseña:</label>
+        <input type="password" id="password" name="password"> <br><br>
+        <input type="submit" value="Iniciar sesión">
+    </form>
+"""
+@app.route("/profile/<name>/")
+@app.route("/profile/")
+def profile(name=None):
+    if name is not None:
+        return f"""<h1 style="font-size: 64px; font-family: Arial, sans-serif;">BIENVEIDO AL DASHBORD {name}</h1>"""
+    return redirect(url_for("logearse"))
